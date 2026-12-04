@@ -18,7 +18,7 @@ Your course grade is **0.40 × Checkpoint 1 + 0.60 × final delivery**. The fina
 <details class="fb-card" markdown>
 <summary><span class="fb-name">Pamina</span><span class="fb-btn">Reveal</span></summary>
 
-<div class="fb-score"><span class="fb-score-num">84.6</span><span class="fb-score-den">/ 100 · course grade</span></div>
+<div class="fb-score"><span class="fb-score-num">85.8</span><span class="fb-score-den">/ 100 · course grade</span></div>
 
 | Criterion | Weight | Score | In one line |
 |---|---:|---:|---|
@@ -26,9 +26,9 @@ Your course grade is **0.40 × Checkpoint 1 + 0.60 × final delivery**. The fina
 | Breadth and correctness of the methods applied | 25% | **78** | Five models on one `cv` object, all correct. The forest is untuned and LASSO is shown only at a weak C = 1, so the "fewer variables?" question stays open. |
 | Honest comparison and model choice | 20% | **88** | Bootstrap intervals, paired differences and a switch from KNN to the logit for the right reasons. The test result is reported honestly but read as a generalisation failure rather than as noise. |
 | Recommendation, quantified and with limitations | 20% | **82** | A clean break-even framework with sourced costs and effectiveness, and the value of extra data in euros. Nothing on *who* gets flagged, and avoided cost Y is never anchored. |
-| Presentation and defence of your own code | 20% | **80** | Graded separately (oral presentation). |
+| Presentation and defence of your own code | 20% | **90** | Graded separately (oral presentation, see below). |
 
-**Final delivery: 82,3** · **Course grade = 0.40 × CP1 (88) + 0.60 × 82,3 = 84,6**
+**Final delivery: 84,3** · **Course grade = 0.40 × CP1 (88) + 0.60 × 84,3 = 85,8**
 
 *Cell numbers count from the top of your notebook, starting at 1.*
 
@@ -338,26 +338,37 @@ not a grade: those criteria are scored on your notebook and report). Your course
 <details class="fb-card" markdown>
 <summary><span class="fb-name">Pamina</span><span class="fb-btn">Reveal</span></summary>
 
-<div class="fb-score"><span class="fb-score-num">80</span><span class="fb-score-den">/ 100</span></div>
+<div class="fb-score"><span class="fb-score-num">90</span><span class="fb-score-den">/ 100</span></div>
 
 | Criterion | Weight | Score | In one line |
 |---|---:|---:|---|
-| Presentation and defence of your own code | 20% | **80** | A clear, honest, quantified talk; the one content question went unanswered, and the test result was explained with a reasoning error. |
+| Presentation and defence of your own code | 20% | **90** | The talk is at the top level; the defence is not, because of two concrete errors when explaining your own results. |
 
-#### Why 80
+#### Why 90
 
-- **The talk was close to the top level.** A clear line from the policy question to the ESS data,
-    the target, the pipeline (split, stratified 5-fold CV, imputation, one-hot), the fixed-budget
-    rule (top 100, precision@100, about 30 at random), the models and the recommendation. Your
-    spoken figures match the notebook: 42 hits for the logit, 39 for age + gender, 33 test contacts
-    because the test set is a third of the training set (601 / 1,802). When the professor said an AUC
-    of 0.6 is "not that good", you agreed and brought it back to hits: 42 vs 30.
-- **The content question went unanswered.** When asked "do you have any feature that is a good
-    predictor?", you only said "yeah", although your LASSO had the answer.
-- **One reasoning error.** You explained the weaker test result by saying your data "touched the
-    test set before it was supposed to". That would make the test score look *better*, not worse.
-- **The target was hard to follow.** Asked what the target was at the start, you postponed it, and
-    the definition and the sentence about survey weights came out unclear later.
+This criterion has two parts: presenting your work and **defending your own code and results**. The
+first part is at the top level. The 10 points come from the second part, and only from two errors,
+each one about something your own notebook already answers.
+
+- **The talk: top level.** A clear line from the policy question to the ESS data, the target, the
+    pipeline (split, stratified 5-fold CV, imputation, one-hot), the fixed-budget rule (top 100,
+    precision@100, about 30 at random), the models and the recommendation. Your spoken figures match
+    the notebook: 42 hits for the logit, 39 for age + gender, 33 test contacts because the test set
+    is a third of the training set (601 / 1,802). When the professor said an AUC of 0.6 is "not that
+    good", you agreed and brought it back to hits: 42 vs 30. You also dedicated a slide to the
+    definition of the target.
+- **Error 1: the one question about your model went unanswered.** Asked "do you have any feature
+    that is a good predictor?", you answered "yeah" without naming one. Defending your model means
+    being able to say what drives it, and your LASSO had the answer ready: living on a farm or in the
+    countryside raises the risk (+0.85), being female (−0.51) and being widowed (−0.48) lower it, and
+    age matters. One sentence with those three variables, read as associations and not causes, was
+    the full answer.
+- **Error 2: the test result was explained with the wrong logic.** You said the weaker test result
+    came from having "touched the test set before it was supposed to". Looking at the test set too
+    early makes a model look *better* on it, never worse, because you end up choosing what happens to
+    work there. The right explanation is sampling noise: with only 33 contacts, a precision of about
+    42% has a 95% interval of roughly ±17 percentage points, so the drop is within what chance alone
+    produces. That explanation is both correct and more reassuring for your recommendation.
 
 #### What the talk showed about the other criteria (not graded here)
 
@@ -389,9 +400,6 @@ not a grade: those criteria are scored on your notebook and report). Your course
 - **Have your predictors ready.** Your LASSO coefficients answer the question you were asked: living
     on a farm or in the countryside raises the risk (+0.85), being female (−0.51) and being widowed
     (−0.48) lower it, and age matters. Present them as associations, not causes.
-- **Define the target in one sentence at the very start** ("frequent binge drinking = binge drinking
-    at least monthly in the last 12 months; abstainers coded 0"), and give the weighted prevalence
-    (27.1%) next to the unweighted one (29.9%).
 
 </details>
 
