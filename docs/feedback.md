@@ -11,6 +11,206 @@ one. Find your name and press <strong>Reveal</strong>.</p>
 </div>
 </div>
 
+## Final presentation
+
+Your presentation is graded as the criterion **Presentation and defence of your own code**, which is
+20% of the [final delivery grade](projects.md#final-delivery-compare-decide-defend). Below is your
+score on that criterion, why, and what the talk showed about the other criteria (these comments are
+not a grade: those criteria are scored on your notebook and report). Your final course grade,
+0.40 × Checkpoint 1 + 0.60 × final delivery, will be published once the final delivery is graded; it
+has not been received yet.
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Pamina</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">80</span><span class="fb-score-den">/ 100</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Presentation and defence of your own code | 20% | **80** | A clear, honest, quantified talk; the one content question went unanswered, and the test result was explained with a reasoning error. |
+
+#### Why 80
+
+- **The talk was close to the top level.** A clear line from the policy question to the ESS data,
+    the target, the pipeline (split, stratified 5-fold CV, imputation, one-hot), the fixed-budget
+    rule (top 100, precision@100, about 30 at random), the models and the recommendation. Your
+    spoken figures match the notebook: 42 hits for the logit, 39 for age + gender, 33 test contacts
+    because the test set is a third of the training set (601 / 1,802). When the professor said an AUC
+    of 0.6 is "not that good", you agreed and brought it back to hits: 42 vs 30.
+- **The content question went unanswered.** When asked "do you have any feature that is a good
+    predictor?", you only said "yeah", although your LASSO had the answer.
+- **One reasoning error.** You explained the weaker test result by saying your data "touched the
+    test set before it was supposed to". That would make the test score look *better*, not worse.
+- **The target was hard to follow.** Asked what the target was at the start, you postponed it, and
+    the definition and the sentence about survey weights came out unclear later.
+
+#### What the talk showed about the other criteria (not graded here)
+
+- **Methods applied.** Logistic regression, a demographic-only logit (age + gender), KNN, random
+    forest and LASSO, plus the random-targeting baseline: well above the three families required.
+    LASSO kept every original variable represented. The talk did not make clear whether you tuned
+    the random forest, ran a LASSO path or gave age a non-linear shape.
+- **Comparison with CV.** The main improvement over the draft: you bootstrapped the out-of-fold
+    performance, showed that the intervals overlap and that every difference with the logit includes
+    zero, and so chose the **logistic regression** for interpretability instead of KNN on a 2-hit
+    gap. You were also honest that on the test set (33 contacts) the model no longer differs
+    clearly from random targeting.
+- **Quantified recommendation.** Explicit assumptions (€22 per contact, 7% effectiveness), the
+    minimum savings needed to justify outreach, and the key policy result in ministry units: the
+    full model finds about 30 more binge drinkers per 1,000 contacts than age + gender, which is only
+    about 2 extra successes (30 × 0.07 = 2.1). So the extra data pay off only if they are very cheap.
+    The curve by budget size answers the "per 1,000 contacts" point from the draft feedback. Say
+    where €22 and 7% come from.
+- **Limitations.** Predictive, not causal; high risk does not mean a response to the intervention;
+    self-report bias; strong cost assumptions; privacy and stigma safeguards; a small pilot first.
+    Still missing: which administrative sources would supply these variables, and that the ESS
+    fieldwork is from 2023–24.
+
+#### How to improve
+
+- **Fix the logic of the test-set explanation.** With only 33 contacts, a drop from about 42%
+    precision is well within sampling noise (a 95% interval of roughly ±17 percentage points). Say
+    that: it is both correct and more reassuring.
+- **Have your predictors ready.** Your LASSO coefficients answer the question you were asked: living
+    on a farm or in the countryside raises the risk (+0.85), being female (−0.51) and being widowed
+    (−0.48) lower it, and age matters. Present them as associations, not causes.
+- **Define the target in one sentence at the very start** ("frequent binge drinking = binge drinking
+    at least monthly in the last 12 months; abstainers coded 0"), and give the weighted prevalence
+    (27.1%) next to the unweighted one (29.9%).
+
+</details>
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Sofía</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">80</span><span class="fb-score-den">/ 100</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Presentation and defence of your own code | 20% | **80** | A top-level talk; a weak defence and a misread chart. |
+
+#### Why 80
+
+- **The talk was at the top level.** A clear structure (question → value of a call → data →
+    validation → comparison → interpretation → threshold → test → recommendation), titles with a
+    message, and numbers that follow from each other: V = 0.77 × 0.05 × 317,000 ≈ CLP 12,200, so the
+    threshold is 2,000 / 12,200 = 0.164; logistic regression 592,700 vs gradient boosting 586,600
+    CLP per 1,000 households, correctly called a tie; calibration 57.4% vs 57.6%; on the test set,
+    recall 77% vs 75% and precision 41%. You also said that the test set had already been seen in
+    Checkpoint 1.
+- **The defence was weak.** Asked which model is best, you first said you did not understand and
+    then answered "logistic regression". Asked about the error metric, you said you "just kept"
+    ROC AUC, when your comparison and your threshold rest on profit per 1,000 households, recall and
+    precision: you did not defend the best part of your work.
+- **The odds-ratio chart was misread.** You said owning the dwelling multiplies the odds by 5.5 (the
+    bar says 2.29), recommended calling households "in Santiago" while the Metropolitan Region bar is
+    0.71 (below 1), and said living in a house "almost helps" while its odds ratio is 0.57.
+- **Time.** About 13.7 minutes against 12.
+
+#### What the talk showed about the other criteria (not graded here)
+
+- **Methods applied.** Logistic regression, gradient boosting, a 13-question short form and a
+    location-and-dwelling-only model, plus the "call no one" baseline. The short form comes from
+    LASSO, but LASSO is never named or explained in the talk, and the KNN from Checkpoint 1 does not
+    appear.
+- **Comparison with CV.** The same five folds for every model, out-of-fold profit per 1,000
+    households, and gradient boosting correctly read as a tie because the gap is smaller than the
+    fold-to-fold variation. "Location alone loses 63% of the profit" (ROC AUC 0.725 vs 0.892) is a
+    strong, business-relevant finding.
+- **Quantified recommendation.** Clear and checkable: call households with p ≥ 0.164; per 1,000
+    calls about CLP 2.97M expected profit and 15.7 new clients, against a CLP 0.69M loss and 4.1
+    clients at random; weighted to the population, about CLP 1.09M per 1,000 households. The
+    sensitivity curve for 2 / 5 / 10% conversion (thresholds 0.41 / 0.16 / 0.08) is the right way to
+    handle the weakest assumption.
+- **Limitations.** Key assumptions (5% conversion, 23% share, call cost, one-year margin),
+    households with no insurance or "other" coverage never seen by the model, associations not
+    causes, and a pilot campaign as the next step. One mixed scale remains on the test slide: "calling
+    everyone would lose CLP 1.96M; the model earns CLP 1.73M" are totals for the 2,859 test
+    households, next to per-1,000 figures.
+
+#### How to improve
+
+- **Defend what you actually did.** You tuned with ROC AUC, but you **chose the model and the
+    threshold by profit per 1,000 households**, and you reported recall and precision on the test
+    set. That was the answer to the metric question.
+- **Read your own chart before presenting it.** If the Metropolitan Region coefficient is below 1
+    *after* controlling for schooling and housing, say so and explain it: it is an interesting
+    result, not an error to hide.
+- **Name the method behind the 13-question form** (LASSO to select the questions and, if that is
+    what you did, a refitted logistic regression on them) and say in one sentence why it keeps more
+    than 99% of the profit. In a defence of your own code, questions go to the parts you did not
+    explain.
+- **Keep to the time limit.** Cutting about two minutes would leave room for questions.
+
+</details>
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Vakarė</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">100</span><span class="fb-score-den">/ 100</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Presentation and defence of your own code | 20% | **100** | A clear, well-timed recorded talk with your own code on the slides and numbers that all check. |
+
+#### Why 100
+
+- **Your code was on the slides, and you explained the procedure.** You explained out loud the
+    pipeline (`SimpleImputer`, `StandardScaler`, `OneHotEncoder`, `Pipeline`) and why it prevents
+    leakage, `GridSearchCV` with average precision because only 17% are positive, the nested CV with
+    `StratifiedKFold(5, shuffle=True, random_state=42)` narrated in plain words, and the
+    cost-minimising cutoff with `np.argmin(costs)`. The slides also show `fold_search.fit`,
+    `predict_proba(...)[:, 1]` and the final cutoff, 0.26 against the theoretical 1 / (1 + 3) = 0.25.
+- **Every number checks.** 337 + 152 = 489 positives in 2,811 training rows (17.4%); cost
+    3 × 152 + 312 = 768, against 1,467 for no letters and 2,322 for mailing everyone;
+    337 / 649 ≈ 519 per 1,000 letters; 649 / 2,811 ≈ 23.1% of adults contacted; on the test set,
+    121 / 163 = 74% recall and 121 / 239 = 51% precision.
+- **The reading is honest.** 768 vs 770 is called a practical tie, error bars are not presented as
+    confidence intervals, permutation importance is not read as causal, and the test set is called
+    "not a fully independent final evaluation".
+- **Within time:** about 9.6 minutes against 12.
+- **The defence part was not assessed.** A recorded video has no question round, so the score
+    reflects what the recorded talk shows.
+
+#### What the talk showed about the other criteria (not graded here)
+
+- **Response to feedback and final pipeline.** Every Checkpoint 1 priority is addressed and listed
+    on a dedicated slide: the KNN grid extended to 1,501 (best k = 101), comparisons moved to nested
+    training folds, the 3:1 assumption stated and tested, results by country, a relative data path,
+    and an assistant log with real rejections. The theory check (0.25) and both trivial policies are
+    on the slides. Eligibility is acknowledged as out of scope rather than solved.
+- **Methods applied.** Logistic regression, KNN, random forest, LASSO logistic regression and a
+    simpler logistic model with register-type inputs (country, age, household size, area): well
+    above the three required families. Permutation importance (age 0.204, main activity 0.093,
+    education 0.081 drop in AP) is read correctly as predictive reliance.
+- **Comparison with CV.** The strongest part: the same outer folds for every model, tuning and
+    cutoff inside the inner folds, and ranking (AP) separated from the decision (cost). The forest
+    vs KNN tie is explained in decision terms (34 fewer letters, 8 fewer infrequent users reached),
+    and the simpler model's trade-off is measured (cost 908 vs 795, AP 0.580 vs 0.638).
+- **Quantified recommendation.** A small pilot: on training validation the forest sends 649
+    letters, reaches 337 infrequent users and misses 152, about 519 per 1,000 letters vs about 174 at
+    random, with the conditions for that scaling stated. There is no money figure, and you say so
+    yourself.
+- **Limitations.** Internet use as a proxy, eligibility and one letter per household, access to
+    education and activity data, Estonia's recall of 49% vs 78% in Latvia and 69% in Lithuania,
+    sample weights, the earlier exposure of the test set, and what a pilot should measure. Very
+    complete.
+
+#### How to improve
+
+- **Be ready for the defence part.** A recorded video cannot be questioned. Be ready to explain,
+    without slides, how your nested CV picks the cutoff, why the forest's cutoff is 0.26 when the
+    theory gives 0.25 (forest scores are not calibrated probabilities), and why KNN works best with
+    as many as 101 neighbours.
+- **Say *infrequent* clearly.** In two places ("about 17% are … internet users" and "reach 337 …
+    users") it can be heard as *frequent*. The slides are right, but in a talk about who gets
+    missed, that one word carries the meaning.
+- **Add one money figure.** For example, a letter's cost in euros times 649 letters, compared with
+    the value of reaching 337 people before the heating-assistance deadline, and the pilot result
+    that would justify scaling up.
+
+</details>
+
 ## Final delivery · pre-feedback
 
 Feedback on the drafts sent before the final deadline (**Thursday 26 November, 23:59**). It is not
