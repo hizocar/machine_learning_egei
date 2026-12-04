@@ -11,6 +11,313 @@ one. Find your name and press <strong>Reveal</strong>.</p>
 </div>
 </div>
 
+## Final grades
+
+Your course grade is **0.40 × Checkpoint 1 + 0.60 × final delivery**. The final delivery is graded with the [final delivery rubric](projects.md#final-delivery-compare-decide-defend): four criteria on your notebook and the presentation (see *Final presentation* below). Press **Reveal** to see each criterion with its comments.
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Pamina</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">84.6</span><span class="fb-score-den">/ 100 · course grade</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Response to feedback and quality of the final pipeline | 15% | **85** | The big items from both rounds of feedback are done and logged. Four "if time allows" items and two small fixes were skipped. |
+| Breadth and correctness of the methods applied | 25% | **78** | Five models on one `cv` object, all correct. The forest is untuned and LASSO is shown only at a weak C = 1, so the "fewer variables?" question stays open. |
+| Honest comparison and model choice | 20% | **88** | Bootstrap intervals, paired differences and a switch from KNN to the logit for the right reasons. The test result is reported honestly but read as a generalisation failure rather than as noise. |
+| Recommendation, quantified and with limitations | 20% | **82** | A clean break-even framework with sourced costs and effectiveness, and the value of extra data in euros. Nothing on *who* gets flagged, and avoided cost Y is never anchored. |
+| Presentation and defence of your own code | 20% | **80** | Graded separately (oral presentation). |
+
+**Final delivery: 82,3** · **Course grade = 0.40 × CP1 (88) + 0.60 × 82,3 = 84,6**
+
+*Cell numbers count from the top of your notebook, starting at 1.*
+
+#### What already works
+
+- **You acted on the main point of the draft review.** You bootstrapped the out-of-fold
+  precision@100 with 1,000 resamples (cell 49), drew the intervals in the comparison plot (cell 50),
+  and then tested every model's *difference* from the logit (cell 52). Every interval includes zero,
+  so you dropped KNN and chose the logistic regression for interpretability and ease of use
+  (cell 53). That is exactly the reasoning the rubric asks for.
+- **You reported the bad news.** On the test set the logit finds 10 drinkers in 33 contacts, the
+  same as random targeting (9.9; cell 55). You did not go back to KNN, which had scored 13/33 in your
+  draft. You kept the model chosen on cross-validation and said so in the change log (cell 70).
+  That is the professional habit we want.
+- **The budget extrapolation is fixed.** Cell 61 now states that 1,000 contacts means the top 5.5%
+  of about 18,000 screened adults. Cells 58–60 show precision at 5%, 10% and 20%. The finding that
+  the demographic model beats the full model at 10% (42.2% vs 38.9%) is honest, and it matters
+  for policy.
+- **The recommendation has euros in it.** Cells 61–67 use sourced parameters (€22 per brief
+  intervention and 7% effectiveness, from Tariq et al., 2009) and derive the break-even avoided cost
+  per success, Y\* = X / (p·e): €1,051 at random, €806 demographic, €748 full logit, and €1,037 with
+  the logit's test precision. Then you price the six extra variables: 30 more drinkers per 1,000
+  contacts is about 2.1 extra successes, so collecting the variables pays off only if it costs under
+  about €0.23 per screened person, even when each success avoids €2,000. That is the clearest answer
+  in the group to "is more data worth it?".
+- **The Checkpoint 1 items are closed.** The fixed-budget rule uses precision@100 / recall@100
+  (cell 1), the weighted prevalence of 27.1% is next to the unweighted 29.9% (cell 12), the WHO
+  justification and its 30-day vs 12-month caveat are in cell 8, `sclmeet` is excluded with a reason
+  (cell 13), there is one shared `StratifiedKFold` (cell 2), and the test set is touched once
+  (cell 55).
+- **The assistant log is good.** It has real rejections, for example dropping an unjustified
+  €1,000 avoided-cost assumption (cell 69).
+
+#### Criterion by criterion
+
+##### Response to feedback and quality of the final pipeline · 85
+
+The change log (cell 70) maps each change to the feedback that triggered it, and the pipeline is
+clean: preprocessing sits inside a `Pipeline`, all comparisons use out-of-fold predictions on the
+same splits, and there is one test evaluation. What is missing:
+
+- **Draft items 4–7 were not done:** the forest tuning, the LASSO path, the shape of age and the
+  interpretation of the coefficients. They are discussed under the next two criteria.
+- **Small fixes were skipped.** Cells 22 and 29 still contain the leftover notes ("Because of the
+  pre in the cell above…"). Cell 22 promises to "reevaluate after the first model fit", which is now
+  meaningless. Random recall@100 is still computed with two different formulas (cell 24:
+  `random_hits / y_train.sum()`; cell 49: `100 / len(y_train)`).
+- **One hard-coded number.** Cell 62 types `10 / 33` instead of reusing `hits / k_test` from
+  cell 55.
+- **The run is not fully clean.** The execution counts jump from 32 to 34 (cell 66). The numbers
+  match, but run Restart and run all before any resubmission.
+
+##### Breadth and correctness of the methods applied · 78
+
+You go well beyond the three required families: the logit from Checkpoint 1, KNN (k = 200 chosen by
+CV AUC), a demographic-only logit, a random forest and an L1 logistic regression. The code is
+correct and every model sees the same `cv`. The deductions are about whether each method was given a
+fair chance and answers the question you asked of it:
+
+- **Random forest (cell 42): fixed settings, still.** `min_samples_leaf=5` on 1,800 noisy survey
+  rows is a very flexible forest. Without a small grid (leaf size 5/20/50, depth None/5/10), the
+  statement "flexibility does not improve targeting" (cell 43) is about *this* forest, not about
+  forests in general.
+- **LASSO (cells 45–47): only the CV optimum.** At C = 1.0 the penalty is weak, so it is no surprise
+  that all 8 original variables survive. Your stated goal was to "reduce the number of variables…
+  to simplify data collection" (cell 44). That needs the path: for smaller C, how many original
+  variables keep a non-zero coefficient, and how much precision@100 do you lose? Without it, the
+  LASSO cannot tell you whether 4 variables would be enough, which is the step between your
+  demographic model and the full model.
+- **Age enters linearly in the demographic model (cell 39).** Binge drinking peaks among young
+  adults, so a straight line in the log-odds is a poor fit. Age bands or age² might have closed
+  part of the 39-vs-42 gap and strengthened your own conclusion.
+- **Minor: tuned on the same folds it is evaluated on.** k (cell 34) and C (cell 45) are chosen by
+  CV AUC on the same splits that later produce the out-of-fold predictions, so their OOF scores are
+  slightly optimistic. One sentence would cover it. You also chose k by AUC but judged KNN by
+  precision@100. That mismatch was flagged in the draft and is not mentioned.
+
+##### Honest comparison and model choice · 88
+
+This is the clearest improvement since the draft. The paired bootstrap (cell 52) is the right test:
+it shows that the LASSO–logit gap is tightly zero ([−0.03, 0.03]) and that the demographic gap is
+wide ([−0.17, 0.08]). You state that the bootstrap holds the out-of-fold predictions fixed and does
+not capture refitting uncertainty (cell 68). The choice (logit as the full model, demographic-only
+as the cheaper alternative to examine, a pilot before scaling) is defensible and is written for a
+ministry. Two things would make it complete:
+
+- **Read the test result as noise.** With 33 contacts, the 95% interval on a precision of about
+  42% is roughly ±17 percentage points, so 10/33 (30%) is consistent with the CV estimate *and* with
+  random targeting. The test cannot separate them. Cell 56 and the conclusion lean towards
+  "concerns regarding generalisability". The more precise statement is "the test set is too small
+  to confirm or reject the gain". A bootstrap of the 601 test rows, using code you already have,
+  would show this.
+- **Apply the same caution to the budget table (cell 58).** "The demographic model wins at 10%" is
+  a 6-hit difference out of 180 contacts and is probably also within noise. You say "does not
+  *consistently* outperform", which is fair. An interval would settle it.
+
+##### Recommendation, quantified and with limitations · 82
+
+The break-even framework (cells 61–67) is clear, derived step by step, and honest about what is
+unknown. Keeping Y as a free parameter instead of inventing it is a defensible choice, and the
+lower-bound caveat (no screening, follow-up or administrative costs) is the right one. The
+recommendation follows from the numbers: do not scale up yet, run a pilot, and weigh demographic
+targeting seriously. Limitations cover self-report, behaviour change since fieldwork, the
+conditional bootstrap, illustrative parameters and the test-set history (cell 68). What keeps it
+from the top:
+
+- **No interpretation of who is flagged.** The brief says "interpret and recommend", and the draft
+  review (item 7) asked for it. The coefficients are printed in cell 46 (farm or countryside +0.85,
+  female −0.51, widowed −0.48, age negative) but are never discussed in the text. That paragraph is
+  also what makes the ethics argument concrete. It is the same question you could not answer in the
+  presentation.
+- **Y is never anchored, even as a range.** The reader gets Y\* ≈ €750–1,050 but no sense of
+  whether a successful intervention plausibly avoids €500 or €5,000. One sourced order of magnitude
+  (for example, per-person costs of excessive drinking from Sacks et al., which you cited in
+  Checkpoint 1) would turn "under these conditions" into "probably yes" or "probably no".
+- **Transferring 7% effectiveness.** Tariq et al. report reductions among excessive drinkers
+  screened in Dutch primary care. Applying it to survey-identified binge drinkers reached by outreach
+  is a strong assumption. You flag the setting difference in cell 61; the outreach-vs-primary-care
+  gap (people who did not seek care) deserves its own sentence.
+- **Production gaps are partly covered.** Cell 68 notes that age and gender may be in
+  administrative records while income and employment may not, but it does not say which registers
+  would supply them. "What data would you need next" stops at "more variables" and "an independent
+  dataset". The design rule that people "should not be informed" they were classified also sits
+  uneasily with transparency obligations and deserves a line of justification.
+
+#### Closing
+
+This is a careful, honest final delivery. You took the hardest piece of the draft feedback (your
+own model choice contradicted your own reading of the noise), fixed it with a proper bootstrap, and
+then kept the CV-chosen model even when the test set disappointed. The economic section turns a
+small precision gain into a concrete statement about what extra data is worth. The remaining points
+are about depth: tune the forest, show the LASSO path, give age a curve, and say in plain words who
+the model flags and why that is an association and not a cause.
+
+</details>
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Sofía</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">85.9</span><span class="fb-score-den">/ 100 · course grade</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Response to feedback and quality of the final pipeline | 15% | **92** | Almost every point from Checkpoint 1 and the draft review is fixed, and the notebook runs cleanly from 1 to 30. A few leftovers remain: a placeholder in cell 41, and a log that was never updated. |
+| Breadth and correctness of the methods applied | 25% | **90** | Logistic regression, KNN, tuned gradient boosting, a LASSO path with a refitted short form, and a location-only model, all in one Pipeline. LASSO selects the questions outside the CV loop. |
+| Honest comparison and model choice | 20% | **90** | Every model uses the same `cv`, the table compares profit out of fold, and gradient boosting is read as a tie. The tie is shown fold by fold only for ROC AUC, and the choice is then justified by "highest profit". |
+| Recommendation, quantified and with limitations | 20% | **88** | Clear and checkable: p ≥ 0.164, CLP 2.97M per 1,000 calls, a sensitivity analysis on conversion, and a pilot as the next step. One sentence mixes test-set totals with per-1,000 figures, and the profit is never weighted to the population. |
+| Presentation and defence of your own code | 20% | **80** | Already graded (see the presentation feedback). |
+
+**Final delivery: 87,9** · **Course grade = 0.40 × CP1 (83) + 0.60 × 87,9 = 85,9**
+
+*(0.15 × 92 + 0.25 × 90 + 0.20 × 90 + 0.20 × 88 + 0.20 × 80 = 13,8 + 22,5 + 18,0 + 17,6 + 16,0 = 87,9.)*
+
+*Cell numbers count from the top of your notebook, starting at 1.*
+
+#### What already works
+
+- **The decision finally makes sense.** You took option (a), poaching clients from competing ISAPREs (cell 1). The value of a call is built from sourced figures: CLP 240,103 per contributor and an 11% margin, both from the Superintendencia de Salud for Q1 2026, a 23% leader share, and a call cost estimated from job ads. Together they give V = 0.77 × 0.05 × 317,000 ≈ CLP 12,200, and cell 5 prints V = 12,204.50 and a threshold of 0.1639. You also wrote the sentence on the one-year horizon ("if anything, too strict"). This was the most important fix from Checkpoint 1, and it is done well.
+- **The test set is frozen.** One `cv = StratifiedKFold(5, shuffle=True, random_state=42)` is defined in cell 3 and passed to every `GridSearchCV`, `cross_val_score` and `cross_val_predict`. Thresholds, models and conversion scenarios are all compared on out-of-fold predictions. The test set is touched once (cell 59), and the caveat about Checkpoint 1 appears in cells 60, 61 and 62.
+- **The threshold is checked, not just computed.** The calibration table in cell 53 shows 57.4% predicted vs. 57.6% actual in the top decile. The profit curves in cell 56 show the formula threshold close to the empirical optimum for each conversion rate: 0.41 vs. 0.43, 0.16 vs. 0.16, and 0.08 vs. 0.10. The plot makes visible that the 5% curve is flat near its peak.
+- **The short-form refit is exactly what was asked.** LASSO only selects the 13 questions (cell 40, C = 0.03). A plain logistic regression is then refitted on them with the same folds (cell 39: ROC AUC 0.8926 vs. 0.8927). In profit, the short form loses only 0.6% (CLP 6.736M vs. 6.777M, cell 46), against the 7% you reported in the draft. This makes your "shorter form" option much stronger.
+- **The location-only model turns a leakage assumption into a number.** With location and dwelling alone, profit falls by 63% (CLP 2.52M vs. 6.78M, cell 46; ROC AUC 0.727 vs. 0.892). This is a business-relevant result in its own right.
+- **The interpretation is careful.** Before reading the odds ratios in cell 50, you checked in cell 49 that the three extreme coefficients come from groups with no ISAPRE household at all (28, 197 and 45 households), and you explained them as quasi-separation with C = 100. You also explained why schooling years and education levels carry opposite signs, and you said "associations, not causes". The notebook reads the odds ratios correctly (schooling 5.5 per SD, house 0.57, Metropolitan 0.71 against Antofagasta).
+- **Data preparation is the best in the group.** It covers missing values read as "not applicable", including the 80 truly unknown hours (cell 16), the dropped insurance groups and how a real call list would treat them (cell 10), survey weights explained with a regional table (cells 11–12), and the overlapping variables flagged *before* LASSO (cell 18).
+
+#### Criterion by criterion
+
+##### Response to feedback and quality of the final pipeline · 92
+
+Checkpoint 1 feedback, point by point: framing (a) ✔; costs argued with sources ✔; dropped groups ✔ (cell 10); survey weights ✔ (cells 11–12); overlapping variables ✔ (cell 18); test set frozen, with the "used once" sentence corrected ✔; CV check of the threshold ✔ (cells 53, 56); sensitivity analysis as code ✔ (cell 56); precision translated into calls ✔ (2.43 calls per ISAPRE household found vs. 9.3 at random, cell 55); framing first ✔; clean execution order ✔.
+
+Draft review: odds ratios ✔; sources and time horizon ✔; model choice moved after the comparison ✔ (cell 33 now only says "beats KNN"); short form refitted ✔; per-1,000 scale ✔ (out of fold CLP 592,700 vs. test CLP 606,740 per 1,000 households); heading levels and the "Comparison" typo ✔; cost parameters defined once in cell 5 ✔.
+
+What is left:
+
+- **A placeholder in the text.** Cell 41 still reads "a ROC AUC of **[0.8926]** (C = **[10]**)". Those are template brackets that were filled in but never removed.
+- **Weighted evaluation (draft item 6) was not done.** Cell 12 says that, "following the course guidelines", every figure is unweighted. That is a defensible choice, but then the CLP 1.09M per 1,000 households (weighted) on your slides needs a cell behind it.
+- **The assistant log was not touched since the draft** (cell 64). The LASSO and Recommendation rows still have an empty last column, "sugested" is still there, and no row covers the two new pieces: the odds-ratio table (cell 47) and the short-form refit (cell 39). One row still says the cost parameters live in the comparison cell, which is no longer true.
+- **Small hygiene points:** cells 38, 39, 43, 46 and 47 re-import `numpy`, `pandas` and sklearn modules that cell 3 already loads. Cell 33 quotes KNN at 0.8762 while cell 32 prints 0.8763.
+
+##### Breadth and correctness of the methods applied · 90
+
+- **All three families are present and correctly built.**
+  - Checkpoint 1 models: logistic regression with C chosen by CV (cell 28), and KNN with its grid extended past the edge (cells 31–32).
+  - A tuned tree ensemble: `HistGradientBoostingClassifier` over 12 combinations, with the optimum inside the grid (lr = 0.1, 7 leaves, cell 34). The bias–variance pattern is read correctly in cell 36.
+  - Shrinkage: the LASSO path over seven values of C, counting *original questions* rather than encoded columns (cells 38 and 40), then a refit.
+  - Extra: the location-only model (cell 43).
+
+  Every model has its preprocessing inside a `Pipeline`.
+- **The question selection happens outside cross-validation.** In cells 38–40 the 13 questions are chosen by fitting LASSO on all of `X_train`. The refitted short form is then cross-validated on the same rows (cell 39). Each validation fold has therefore already "voted" on which questions to keep, which makes the short form's 0.8926 slightly optimistic. With 18 candidate questions and a gap this small, the effect is minor. The clean version selects inside each fold, for example `SelectFromModel(LogisticRegression(penalty="l1", C=0.03))` as a pipeline step. Alternatively, say in one sentence that the short-form result is slightly optimistic for this reason.
+- **The choice of C = 0.03 for the form is made by eye.** It is a reasonable "knee" in the LASSO plot (cell 38), but say why 13 questions rather than 16 (C = 0.1, ROC AUC 0.887). A cost per extra question, or an "acceptable loss" rule, would make the choice explicit.
+- **KNN drops out of the profit comparison.** It appears only in ROC AUC terms (cell 33) and is missing from the table in cell 46. That is acceptable since it clearly loses (0.876 vs. 0.893), but one row would have closed the loop on the Checkpoint 1 model.
+
+##### Honest comparison and model choice · 90
+
+- **What is done right:** every model is compared on the same splits. Gradient boosting gets a fold-by-fold comparison (cell 35: it wins 3 of 5 folds, mean +0.0009 against a fold SD of ≈ 0.01) and is called a tie (cell 36). Everything is then also compared in the decision metric, out-of-fold profit at the formula threshold (cell 46). This is exactly the "not only which scored highest" that the brief asks for.
+- **The tie is shown in ROC AUC, but the choice is made in profit.** Cell 48 says logistic regression "has the highest profit" (CLP 6.78M vs. 6.71M, a 1% gap). That gap comes from one pooled out-of-fold run, with no fold-by-fold spread. By your own logic in cell 36 it is also a tie. The honest wording is: "the two are tied in profit as well; we choose logistic regression because it is calibrated (cell 53), interpretable (cell 50) and allows a short form". You already give the second half of that argument ("simpler and easier to interpret"). Drop "highest profit" as a reason, or show the profit per fold.
+- **What would be deployed is clear,** and the 13-question alternative is offered as a real option with its cost (−0.6% profit).
+
+##### Recommendation, quantified and with limitations · 88
+
+- **Quantified and reproducible:**
+  - Call when p ≥ 0.164.
+  - On the test set: recall 77%, precision 41%, and 407 ISAPRE households per 1,000 calls vs. 108 at random (cell 59).
+  - Per 1,000 calls: ≈ 15.7 new clients and CLP 2.97M expected net profit, vs. 4.1 clients and a CLP 0.69M loss at random.
+
+  Every one of these numbers is printed in cell 59 and follows from the assumptions written in cell 1.
+- **The weakest assumption is handled properly:** the conversion rate is varied (2% / 5% / 10%, thresholds 0.41 / 0.16 / 0.08, cell 56). The recommendation says to update the threshold after a pilot.
+- **The limitations are concrete** (cell 61): unverifiable money assumptions; the base-rate shift from 10.8% to 17.5% weighted, so the probabilities need recalibration on the real list; groups the model has never seen; and an optimistic test result.
+- **What is missing:**
+  - **One sentence mixes scales.** "Calling every household in the test set would lose CLP 1.96 million, while the model earns CLP 1.73 million" uses totals for 2,859 households, next to per-1,000 figures. Use CLP 606,740 per 1,000 households screened, which you already print.
+  - **No population-weighted profit in the notebook,** even though you argue yourself that the real list has more ISAPRE households. You quote this figure in the talk, so the code should be there.
+  - **"What would break in production" and "what data next" are thin.** The pilot to measure conversion is the right first step. Also name which ISAPRE each household uses, since the 77% competitor share is an assumption that a call would reveal. Name the standard fix for the base-rate shift (prior-shift correction of the odds), and mention that self-reported form answers may differ from CASEN's.
+  - **No separate report.** The recommendation and limitations in cells 57–62 do the job of the memo and read well without the code, so this costs little here.
+
+##### Presentation and defence · 80
+
+Already graded; see the presentation feedback.
+
+#### Closing
+
+This is one of the most complete projects in the course. Every point of both rounds of feedback has a visible answer in the notebook, the test set is used once, and the recommendation follows step by step from numbers you can check. What separates it from the top mark is small and easy to see: a leftover placeholder (cell 41), an assistant log that was never updated after the draft, question selection done outside the CV, and a "highest profit" claim that your own tie logic does not support. The lesson for next time is the same one the defence showed: your strongest work is the profit-based decision, so lead with it and defend it, not ROC AUC.
+
+</details>
+
+<details class="fb-card" markdown>
+<summary><span class="fb-name">Vakarė</span><span class="fb-btn">Reveal</span></summary>
+
+<div class="fb-score"><span class="fb-score-num">90.4</span><span class="fb-score-den">/ 100 · course grade</span></div>
+
+| Criterion | Weight | Score | In one line |
+|---|---:|---:|---|
+| Response to feedback and quality of the final pipeline | 15% | **96** | Every Checkpoint 1 point is answered and listed in a table (cell 26); clean, reproducible pipeline. Eligibility is scoped out rather than solved. |
+| Breadth and correctness of the methods applied | 25% | **96** | Five candidates (logistic, KNN, random forest, LASSO, register-type logistic), all tuned with interior optima, plus permutation importance and a LASSO stability check. |
+| Honest comparison and model choice | 20% | **96** | Nested CV on the same outer folds, a choice rule declared in advance, and 768 vs 770 called a tie. Per-fold paired differences would have made the tie visible. |
+| Recommendation, quantified and with limitations | 20% | **92** | Clear, checkable numbers (649 letters, 337 reached, 519 per 1,000 letters vs 174) and a very complete limitations list. No money figure, no fixed-budget scenario, no action for Estonia. |
+| Presentation and defence of your own code | 20% | **100** | (Already graded: recorded talk, code on the slides, every figure consistent.) |
+
+**Final delivery: 96,0** · **Course grade = 0.40 × CP1 (82) + 0.60 × 96,0 = 90,4**
+
+*Cell numbers count from the top of your notebook, starting at 1.*
+
+#### What already works
+
+- **The test set is finally frozen.** One `cv = StratifiedKFold(5, shuffle=True, random_state=42)` is defined in cell 6, the outer splits are fixed before anything is fitted (cell 8), and the test set is touched once, in cell 24, after the model (random forest) and the cutoff (0.26) were chosen. You also say clearly that the test set was already seen in Checkpoint 1 (cells 23 and 25). This is exactly what `_common.md` asked for.
+- **The comparison is properly nested.** In cell 11 each outer training portion gets its own `GridSearchCV`, its own inner out-of-fold scores and its own cutoff, and only then predicts the outer validation fold. Tuning and the cutoff never see the respondents they are scored on. This is above what the course required.
+- **The choice rule is declared before the result.** Cell 10 fixes the criterion (lowest 3:1 cost on outer validation) and the tie-break order in advance. That protects the choice from being tailored to the numbers.
+- **Every number in the text is generated from the code.** The recommendation (cell 22) and the final check (cell 24) are printed with f-strings, so text and tables cannot disagree. I checked them: 3 × 152 + 312 = 768; 337 / 649 = 51.9%; 649 / 2,811 = 23.1%; test 121 / 163 = 74.2% recall, 121 / 239 = 50.6% precision, 3 × 42 + 118 = 244.
+- **Honest reading throughout.** Standard deviations are described as fold variation, not confidence intervals (cells 12 and 17). Permutation importance is described as reliance, not cause (cell 17). The in-sample optimism of the sensitivity table is stated (cell 18).
+
+#### Criterion by criterion
+
+##### Response to feedback and final pipeline · 96
+
+- **Every priority is answered, and you say where (cell 26).** The 3:1 cost is now in the framing with a reason, and 1:1, 5:1 and 10:1 are tested (cells 2 and 19). Country results are reported (cell 19). The target cut-off is argued ("a reminder stays online for several weeks", cell 2). Imputation is justified (cell 3), education code 55 is shown (1 respondent, cell 4), the path is relative, versions are printed (cell 6), and the assistant log has real rejections (the short KNN grid, the forest leaf-size boundary, the Windows path).
+- **The theory check and both trivial policies are in.** 1/(1+3) = 0.25 sits next to every empirical cutoff (cell 19). "No letters" costs 1,467 and "everyone" costs 2,322 on training (cell 6), and 489 and 774 on test (cell 24).
+- **The pipeline is clean.** Imputation, scaling and one-hot encoding sit inside a `ColumnTransformer` for every candidate, the simpler model uses its own preprocessor, and an `assert` checks that the largest k (1,501) fits in the smallest inner training fold (cell 8). Nice touch.
+- **What is still open.** Eligibility is handled as a scope statement (cell 2) rather than with a restriction or a proxy (for example, pensioners or the lowest income deciles). That is acceptable for this sample, but it is the main gap between this model and the decision you framed.
+
+##### Breadth and correctness of the methods · 96
+
+- **Well above the three required families.** Logistic regression (C = 1), KNN (k = 101), random forest (depth 8, leaf 5), LASSO logistic regression (C = 1) and a simpler register-type logistic model (C = 0.1), all inside the same nested CV (cells 8 and 11).
+- **The grids are wide enough this time.** KNN peaks at k = 101 (AP 0.605) and falls on both sides, down to 0.542 at 1,501. The forest's choice (depth 8, leaf 5) is interior. Every C is interior. The full CV tables, with standard deviations, are printed (cell 8).
+- **LASSO is read correctly.** It keeps 19 of 27 encoded columns and some information from all six predictors, household size in only 4 of 5 outer fits (cell 14), and you conclude that this does not justify dropping a whole predictor. The table also tells you that at C = 1 shrinkage barely bites: LASSO's AP (0.640) is the same as plain logistic regression (0.638). One sentence saying so would close the point.
+- **The register-only model turns the leakage assumption into a result.** Without education and activity the cost rises from 795 to 908 and AP drops from 0.638 to 0.580 (cell 14). That is a measured price for easier data.
+- **Small point.** Permutation importance shuffles each original column, so a categorical variable is permuted as a whole, which is the right unit. Age (0.204 AP drop) dominates, then main activity (0.093) and education (0.081) (cell 16).
+
+##### Honest comparison and model choice · 96
+
+- **Ranking and decision are separated correctly.** AP picks the settings within a family. The 3:1 cost picks between families (cell 10). You explain why the two rankings can disagree, and they do: LASSO has the best AP (0.640) but a cost of 795.
+- **768 vs 770 is called a tie, and the real difference is stated in decision terms.** The forest sends 34 fewer letters (649 vs 683) and reaches 8 fewer infrequent users (337 vs 345) than KNN, and KNN stays an option if the office values those people more (cell 21).
+- **What would make it stronger.** You print the fold costs (cell 11), so compute the **paired** difference fold by fold. Forest minus KNN per 1,000 is +3.6, −10.7, −10.7, +19.6 and −5.3 across the five folds: the sign flips, which shows the tie much better than two totals. Also note that the sensitivity table (cell 19) chooses its cutoff on the same pooled predictions it scores. You say it is optimistic, which is right, so do not use it to rank models.
+- **One subtle point for the defence.** The deployed cutoff (0.26) is chosen on the pooled scores of the five *fold* forests, but it is applied to the forest refitted on all 2,811 respondents (cell 24). That is a standard choice, but forest scores are not calibrated, and a forest trained on more data can shift its scores slightly. Be ready to explain it.
+
+##### Recommendation, quantified and with limitations · 92
+
+- **The recommendation is concrete and checkable.** A small pilot. On outer validation the forest sends 649 letters, reaches 337 infrequent users and misses 152 (cost 768 vs 1,467 and 2,322). About 519 infrequent users per 1,000 letters vs 174 at random, contacting 23.1% of adults, with the conditions for that scaling stated (cells 21–22). The per-1,000-residents table (231 letters, 120 reached, 54 missed) is also helpful.
+- **The limitations list is very complete (cell 25).** It covers the proxy outcome, eligibility and household deduplication, data availability, country differences, unweighted shares, the illustrative costs, uncertainty in small differences, test-set exposure, and what a pilot should measure.
+- **What is missing (−8).**
+  - **No money figure.** A letter's cost in euros (printing, postage, staff) times 649 letters, set against the value of reaching 337 people before a heating-assistance deadline, would turn "cost points" into something an office can budget.
+  - **No fixed-budget scenario.** You explain in cell 2 that an office with a letter limit would rank and contact the top scorers, but you never compute it. One row, for example "with 500 letters the forest reaches N infrequent users", would make the recommendation usable by a real office.
+  - **Estonia needs an action, not just a warning.** Recall there is 49.4% (41 of 83) vs 77.6% in Latvia and 68.6% in Lithuania (cell 19). Say what you would do: a lower cutoff for Estonian offices chosen on training predictions, a separate model, or accepting the gap. Then say what you would need to do it honestly.
+
+#### To close
+
+This is a very rigorous final notebook. You took every point of the Checkpoint 1 feedback, fixed it, and said where you fixed it. The nested validation is correct, the choice rule was declared before the result, and every figure in the text comes straight from a printed output. What separates it from a perfect score is the last step from "cost points" to a decision an office can act on: a euro figure, a fixed-budget row and a concrete plan for Estonia. Well done.
+
+</details>
+
 ## Students and projects
 
 The project is individual. If your name or project is missing or wrong, tell us in the form below.
@@ -26,9 +333,7 @@ The project is individual. If your name or project is missing or wrong, tell us 
 Your presentation is graded as the criterion **Presentation and defence of your own code**, which is
 20% of the [final delivery grade](projects.md#final-delivery-compare-decide-defend). Below is your
 score on that criterion, why, and what the talk showed about the other criteria (these comments are
-not a grade: those criteria are scored on your notebook and report). Your final course grade,
-0.40 × Checkpoint 1 + 0.60 × final delivery, will be published once the final delivery is graded; it
-has not been received yet.
+not a grade: those criteria are scored on your notebook and report). Your course grade, with the full final delivery, is in *Final grades* above.
 
 <details class="fb-card" markdown>
 <summary><span class="fb-name">Pamina</span><span class="fb-btn">Reveal</span></summary>
