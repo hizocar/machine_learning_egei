@@ -211,6 +211,9 @@ has not been received yet.
 
 </details>
 
+!!! question "Is something missing?"
+    If a grade or a submission is missing, or you think something is wrong, tell us in the **[“¿Te falta algo?” form](https://script.google.com/macros/s/AKfycby3AdVFXsXJICNyJQotjrw8HXkDZ0YUYaY3GnEVEJyBOXpTJ3wBlaH56JVeW3hJa1_I/exec){ target="_blank" }** before **Thursday, December 10, 23:59**. You can answer in English; as group name, write your own name.
+
 ## Final delivery · pre-feedback
 
 Feedback on the drafts sent before the final deadline (**Thursday 26 November, 23:59**). It is not
