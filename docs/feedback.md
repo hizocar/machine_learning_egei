@@ -11,6 +11,16 @@ one. Find your name and press <strong>Reveal</strong>.</p>
 </div>
 </div>
 
+## Students and projects
+
+The project is individual. If your name or project is missing or wrong, tell us in the form below.
+
+| Student | Project |
+|---|---|
+| Pamina Liess | Targeting alcohol-prevention outreach in Germany (ESS Round 11) |
+| Sofía Arteaga | Which households an Isapre should call to attract clients (Chile) |
+| Vakarė Raskinytė | Who might miss an online announcement: mail reminders for infrequent internet users in the Baltic countries |
+
 ## Final presentation
 
 Your presentation is graded as the criterion **Presentation and defence of your own code**, which is
